@@ -5,10 +5,11 @@ Deploy the root `render.yaml` as a Render Blueprint. When prompted, enter
 `GROQ_API_KEY` in Render's private environment settings. Never put the key in the
 repository, browser code, or chat.
 
-After the `sanket-captions` service is healthy, set the Vercel environment variable
-`VITE_STT_URL` to `https://sanket-captions.onrender.com` and redeploy the site.
-The backend allows the production SANKET origin and `/health` reports readiness
-without revealing configuration values.
+After the `sanket-captions` service is healthy, the Vercel app connects to
+`https://sanket-captions.onrender.com` by default. If Render assigns a different
+URL, set `VITE_STT_URL` to that URL in Vercel and redeploy. The backend allows the
+production SANKET origin and `/health` reports readiness without revealing
+configuration values.
 
 The public service limits each process to 12 active connections, 2 per client IP,
 8 new connections per IP per hour, and 5 minutes of audio per session. Keep it at

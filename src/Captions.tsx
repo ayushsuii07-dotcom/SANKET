@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { SttClient, type SttMessage, type SttState } from "./speech/stt-client.js";
 
 const languageNames: Record<string, string> = { auto: "Detected language", ne: "Nepali", en: "English" };
-const serviceUrl = import.meta.env.VITE_STT_URL?.replace(/\/+$/, "");
+const serviceUrl = (import.meta.env.VITE_STT_URL
+  || (import.meta.env.PROD ? "https://sanket-captions.onrender.com" : "")).replace(/\/+$/, "");
 const healthUrl = import.meta.env.DEV ? "/stt/health" : serviceUrl ? `${serviceUrl}/health` : null;
 const socketUrl = serviceUrl
   ? `${serviceUrl.replace(/^https:/, "wss:").replace(/^http:/, "ws:")}/ws`
@@ -105,7 +106,7 @@ export default function Captions({ onSend, embedded = false }: { onSend?: (t: st
       {serviceReady === null ? "Checking…" : serviceReady ? `Ready${model ? ` (${model})` : ""}` : import.meta.env.DEV ? "Not running." : "Not configured."}
       {serviceReady === false && import.meta.env.DEV && <> Start the SANKET AI Lab speech service on port 8001, then{" "}
         <button className="btn" onClick={() => { void checkService(); }}>check again</button>.</>}
-      {serviceReady === false && !import.meta.env.DEV && <> Add the hosted speech-service URL to the Vercel <code>VITE_STT_URL</code> environment variable, then redeploy.</>}
+      {serviceReady === false && !import.meta.env.DEV && <> Check that the Render speech service is running. If its URL differs from the default, set <code>VITE_STT_URL</code> in Vercel.</>}
     </p>
     <label htmlFor="lang">Spoken language </label>
     <select id="lang" className="btn" value={language} disabled={status !== "off"} onChange={e => changeLanguage(e.target.value)}>
