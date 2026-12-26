@@ -87,7 +87,7 @@ const Home = () => (
       <Link className="feature-card" to="/captions">
         <span className="feature-icon captions-icon" aria-hidden="true">CC</span>
         <h2>Follow with captions</h2>
-        <p>Use live captions to read speech as it happens on your device.</p>
+        <p>Turn spoken English or Nepali into editable captions.</p>
         <span className="feature-arrow" aria-hidden="true">→</span>
       </Link>
       <Link className="feature-card" to="/settings">
@@ -100,31 +100,60 @@ const Home = () => (
   </>
 );
 
+const dashboardGroups = [
+  {
+    title: "Communicate",
+    description: "Choose a way to share what you need.",
+    tools: [
+      { to: "/aac", name: "Communication board", icon: "AAC", description: "Build, speak, and show a message.", tone: "mint" },
+      { to: "/conversation", name: "Conversation", icon: "CHAT", description: "Take turns with a shared message board.", tone: "blue" },
+      { to: "/captions", name: "Live captions", icon: "CC", description: "Turn spoken words into editable text.", tone: "gold" },
+      { to: "/emergency", name: "Emergency board", icon: "SOS", description: "Show a clear message to someone nearby.", tone: "rose" },
+    ],
+  },
+  {
+    title: "Practice & personalize",
+    description: "Explore sign recognition, learn, and make the app comfortable for you.",
+    tools: [
+      { to: "/sign", name: "Sign practice", icon: "SIGN", description: "Practice saved hand gestures with your camera.", tone: "blue" },
+      { to: "/learn", name: "Learn", icon: "LEARN", description: "Explore short introductions to sign languages.", tone: "mint" },
+      { to: "/settings", name: "Settings", icon: "Aa", description: "Adjust text size, speech speed, and theme.", tone: "gold" },
+    ],
+  },
+];
+
 const Dashboard = () => (
-  <>
-    <p className="eyebrow">SANKET toolkit</p>
-    <h1>Your tools</h1>
-    <p className="dashboard-intro">Choose what works for you. You can change your display preferences any time in Settings.</p>
-    <div className="dashboard-board">
-      <Link className="tile ready" to="/aac"><strong>AAC board</strong><span>Build, speak, and show a message</span></Link>
-      {pages.map(p => <Link key={p.path} className="tile" to={"/" + p.path}>
-        <strong>{p.name}</strong>
-        <span>{p.path === "conversation" ? "Take turns with a shared message log"
-          : p.path === "captions" ? "Turn speech into editable text"
-            : p.path === "sign" ? "Practice hand tracking"
-              : p.path === "learn" ? "Explore sign language basics"
-                : p.path === "emergency" ? "Show a clear message quickly"
-                  : "Personalize your experience"}</span>
-      </Link>)}
+  <div className="dashboard-page">
+    <div className="dashboard-heading">
+      <p className="eyebrow">SANKET toolkit</p>
+      <h1>Choose a tool</h1>
+      <p className="dashboard-intro">Pick the tool that fits this moment. You can change display preferences any time in Settings.</p>
     </div>
-  </>
+    {dashboardGroups.map((group, groupIndex) => (
+      <section className="tool-group" key={group.title} aria-labelledby={`tool-group-${groupIndex}`}>
+        <div className="tool-group-heading">
+          <div><h2 id={`tool-group-${groupIndex}`}>{group.title}</h2><p>{group.description}</p></div>
+        </div>
+        <div className={`tool-grid ${groupIndex === 0 ? "tool-grid-communicate" : "tool-grid-practice"}`}>
+          {group.tools.map(tool => (
+            <Link className={`tool-card tool-${tool.tone}`} key={tool.to} to={tool.to}>
+              <span className="tool-icon" aria-hidden="true">{tool.icon}</span>
+              <h3>{tool.name}</h3>
+              <p>{tool.description}</p>
+              <span className="tool-card-action">Open <span aria-hidden="true">→</span></span>
+            </Link>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
 );
 
 const About = () => (<>
   <h1>About and privacy</h1>
   <p>Accessibility: keyboard controls, visible focus, adjustable text size and dark theme. It has not yet been tested with screen readers or with deaf or non-speaking users.</p>
   <p>SANKET does not replace a qualified interpreter or emergency service, and it cannot contact anyone for you.</p>
-  <p>Phrases you add are stored only in this browser. There is no account or server. Some browser voices are online services, so spoken text may leave your device. Caption audio goes to the Whisper program on this computer. The font loads from Google Fonts.</p>
+  <p>Phrases and saved sign-pose landmarks stay in this browser. SANKET has no user accounts. Some browser voices are online services, so spoken text may leave your device. Live-caption audio is sent to the hosted SANKET speech service and Groq for transcription; SANKET does not write audio to disk. Tell people before recording them. Sign-pose matching runs in your browser and does not send camera images. The font loads from Google Fonts.</p>
 </>);
 
 createRoot(document.getElementById("root")!).render(

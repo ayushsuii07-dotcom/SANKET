@@ -13,21 +13,77 @@ export function Conversation() {
   const [log, setLog] = useState<{ who: string; text: string }[]>([]);
   const [drafts, setDrafts] = useState(["", ""]);
   const [captions, setCaptions] = useState(false);
-  const add = (who: string, text: string) => text.trim() && setLog(l => [...l, { who, text: text.trim() }]);
+  const sendMessage = (who: string, value: string, draftIndex?: number) => {
+    const text = value.trim();
+    if (!text) return;
+    setLog(current => [...current, { who, text }]);
+    if (draftIndex !== undefined) {
+      setDrafts(current => current.map((draft, index) => index === draftIndex ? "" : draft));
+    }
+  };
   return (<>
-    <h1>Conversation</h1>
-    <ol className="log" aria-live="polite">{log.map((m, i) => <li key={i}><strong>{m.who}:</strong> {m.text}</li>)}</ol>
-    {!log.length && <p>Type below to begin. Nothing here is saved.</p>}
-    <div className="grid">{["Person 1", "Person 2"].map((who, i) => <section key={who}>
-      <label htmlFor={who}>{who}</label>
-      <input id={who} value={drafts[i]} onChange={e => setDrafts(drafts.map((d, j) => i === j ? e.target.value : d))}
-        onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { add(who, drafts[i]); setDrafts(drafts.map((d, j) => i === j ? "" : d)); } }} />
-      <button className="btn primary" onClick={() => { add(who, drafts[i]); setDrafts(drafts.map((d, j) => i === j ? "" : d)); }}>Send</button>
-      {["Yes", "No", "Please repeat."].map(q => <button key={q} className="btn" onClick={() => add(who, q)}>{q}</button>)}
-    </section>)}</div>
-    <button className="btn" disabled={!log.length} onClick={() => setLog([])}>Clear conversation</button>
-    <button className="btn" aria-expanded={captions} onClick={() => setCaptions(!captions)}>{captions ? "Close captions" : "Open captions"}</button>
-    {captions && <Captions onSend={t => add("Captions", t)} />}
+    <div className="page-intro">
+      <p className="eyebrow">Take turns</p>
+      <h1>Conversation</h1>
+      <p className="lead">A shared space for two people to type and read messages at their own pace.</p>
+    </div>
+
+    <section className="conversation-panel" aria-label="Shared conversation">
+      <div className="conversation-panel-header">
+        <div>
+          <span className="section-kicker">Message board</span>
+          <p className="conversation-count" role="status">{log.length} {log.length === 1 ? "message" : "messages"}</p>
+        </div>
+        <button className="btn" disabled={!log.length} onClick={() => setLog([])}>Clear messages</button>
+      </div>
+      {log.length
+        ? <ol className="conversation-log" aria-label="Conversation messages" aria-live="polite" aria-relevant="additions">
+          {log.map((message, index) => (
+            <li className={`message-card ${message.who === "Person 1" ? "speaker-one" : message.who === "Person 2" ? "speaker-two" : "speaker-captions"}`} key={`${message.who}-${index}`}>
+              <span className="message-speaker">{message.who}</span>
+              <p>{message.text}</p>
+            </li>
+          ))}
+        </ol>
+        : <div className="conversation-empty">
+          <span className="empty-icon" aria-hidden="true">Aa</span>
+          <h2>Start the conversation</h2>
+          <p>Choose a person below, type a message, then press Enter or Send.</p>
+          <small>Messages stay on this screen and are cleared when you leave.</small>
+        </div>}
+    </section>
+
+    <section className="speaker-grid" aria-label="Message controls">
+      {["Person 1", "Person 2"].map((who, index) => (
+        <form className={`speaker-card ${index === 0 ? "speaker-one" : "speaker-two"}`} key={who}
+          onSubmit={event => { event.preventDefault(); sendMessage(who, drafts[index], index); }}>
+          <div className="speaker-card-heading">
+            <span className="speaker-avatar" aria-hidden="true">{index + 1}</span>
+            <div><h2>{who}</h2><p>Write a message to show</p></div>
+          </div>
+          <label htmlFor={`message-${index}`}>Your message</label>
+          <input id={`message-${index}`} value={drafts[index]}
+            onChange={event => setDrafts(current => current.map((draft, draftIndex) => draftIndex === index ? event.target.value : draft))}
+            placeholder="Type here…" autoComplete="off" />
+          <p className="input-hint">Press Enter to send</p>
+          <div className="quick-replies" aria-label={`${who} quick replies`}>
+            {["Yes", "No", "Please repeat."].map(reply => (
+              <button type="button" key={reply} className="quick-reply"
+                onClick={() => sendMessage(who, reply)}>{reply}</button>
+            ))}
+          </div>
+          <button className="btn primary send-button" type="submit" disabled={!drafts[index].trim()}>Send message</button>
+        </form>
+      ))}
+    </section>
+
+    <section className="captions-inline">
+      <div><h2>Need spoken words?</h2><p>Open live captions and add a transcript to this conversation.</p></div>
+      <button className="btn" aria-expanded={captions} onClick={() => setCaptions(current => !current)}>
+        {captions ? "Close live captions" : "Open live captions"}
+      </button>
+    </section>
+    {captions && <div className="captions-inline-panel"><Captions embedded onSend={text => sendMessage("Live captions", text)} /></div>}
   </>);
 }
 
@@ -48,26 +104,90 @@ export function Emergency() {
   </>);
 }
 
-// Replace with lessons reviewed by NSL users. These are about sign languages in general, not NSL vocabulary.
 const lessons = [
-  { title: "Sign languages are languages", body: "They have their own grammar.", q: "Is a sign language only hand shapes?", options: ["Yes", "No"], answer: "No" },
-  { title: "The face matters", body: "Facial expression and body movement can carry meaning.", q: "Can facial expression change meaning?", options: ["Yes", "No"], answer: "Yes" },
+  {
+    title: "Sign languages are languages",
+    body: "They have their own vocabulary and grammar. They are not simply signed versions of spoken languages.",
+    question: "Is a sign language only hand shapes?",
+    options: ["Yes", "No"],
+    answer: "No",
+    takeaway: "Hand shape is one part of signing; movement, location, orientation, and expression may also matter.",
+  },
+  {
+    title: "The face matters",
+    body: "Facial expression and body movement can carry meaning in sign languages.",
+    question: "Can facial expression change meaning?",
+    options: ["Yes", "No"],
+    answer: "Yes",
+    takeaway: "Meaning can use more than the hands, so a hand-shape-only recognizer misses important information.",
+  },
+  {
+    title: "Languages vary by community",
+    body: "There is no single sign language shared by every signing community around the world.",
+    question: "Do all signing communities use the same sign language?",
+    options: ["Yes", "No"],
+    answer: "No",
+    takeaway: "Sign languages belong to their communities and can differ from one another.",
+  },
 ];
 
 export function Learn() {
   const [done, setDone] = useStored<string[]>("sanket.progress", []);
-  const [result, setResult] = useState<Record<string, string>>({});
+  const [answers, setAnswers] = useState<Record<string, string>>({});
   return (<>
-    <h1>Learn</h1>
-    <p><strong>Placeholder lessons.</strong> No Nepali Sign Language signs are taught yet. Completed: {done.length} of {lessons.length}.</p>
-    {lessons.map(l => <section key={l.title}>
-      <h2>{l.title}</h2><p>{l.body}</p><p>{l.q}</p>
-      {l.options.map(o => <button key={o} className="btn" onClick={() => {
-        setResult({ ...result, [l.title]: o === l.answer ? "Correct." : "Not quite. Try again." });
-        if (o === l.answer && !done.includes(l.title)) setDone([...done, l.title]);
-      }}>{o}</button>)}
-      <p role="status">{result[l.title]}</p>
-    </section>)}
+    <div className="page-intro">
+      <p className="eyebrow">Learn together</p>
+      <h1>Sign language basics</h1>
+      <p className="lead">A few short introductions to sign languages and communication.</p>
+    </div>
+
+    <aside className="learning-note">
+      <span className="note-mark" aria-hidden="true">i</span>
+      <p><strong>About these lessons</strong><br />These are general introductions, not Nepali Sign Language instruction or a substitute for learning with signing communities.</p>
+    </aside>
+
+    <section className="learning-progress" aria-labelledby="learning-progress-title">
+      <div className="progress-copy">
+        <div><span className="section-kicker">Your progress</span><h2 id="learning-progress-title">{done.length} of {lessons.length} lessons complete</h2></div>
+        <span className="progress-count">{Math.round(done.length / lessons.length * 100)}%</span>
+      </div>
+      <progress aria-label="Learning progress" max={lessons.length} value={Math.min(done.length, lessons.length)} />
+    </section>
+
+    <div className="lesson-grid">
+      {lessons.map((lesson, index) => {
+        const completed = done.includes(lesson.title);
+        const selected = answers[lesson.title];
+        return <article className={`lesson-card ${completed ? "is-complete" : ""}`} key={lesson.title}>
+          <div className="lesson-card-header">
+            <span className="lesson-number">LESSON {String(index + 1).padStart(2, "0")}</span>
+            {completed && <span className="completion-badge">Completed</span>}
+          </div>
+          <h2>{lesson.title}</h2>
+          <p>{lesson.body}</p>
+          <fieldset className="lesson-question">
+            <legend>{lesson.question}</legend>
+            <div className="answer-options">
+              {lesson.options.map(option => (
+                <button type="button" key={option} className={`answer-option ${selected === option ? "is-selected" : ""}`}
+                  aria-pressed={selected === option} disabled={completed}
+                  onClick={() => {
+                    setAnswers(current => ({ ...current, [lesson.title]: option }));
+                    if (option === lesson.answer && !completed) setDone([...done, lesson.title]);
+                  }}>{option}</button>
+              ))}
+            </div>
+          </fieldset>
+          <p className={`lesson-feedback ${completed ? "feedback-correct" : selected ? "feedback-try-again" : ""}`} role="status">
+            {completed
+              ? lesson.takeaway
+              : selected
+                ? "Not quite yet. Choose another answer and try again."
+                : "Choose an answer to check your understanding."}
+          </p>
+        </article>;
+      })}
+    </div>
   </>);
 }
 

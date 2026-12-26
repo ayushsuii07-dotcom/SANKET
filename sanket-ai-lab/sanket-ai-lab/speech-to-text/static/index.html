@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Speech Recognition Test</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>Speech Recognition</h1>
+    <p class="sub">English and नेपाली · runs on your computer · audio is never saved</p>
+    <div id="error" role="alert" hidden></div>
+    <div class="grid">
+      <section aria-labelledby="in">
+        <h2 id="in">Live input</h2>
+        <p id="status" data-state="off" role="status">Microphone off</p>
+        <label for="level">Input level</label>
+        <meter id="level" min="0" max="1" value="0"></meter>
+        <label for="language">Language</label>
+        <select id="language">
+          <option value="auto">Auto detect</option>
+          <option value="ne">Nepali / mixed</option>
+          <option value="en">English</option>
+        </select>
+        <div class="row">
+          <button id="start" class="primary">Start</button>
+          <button id="pause" disabled>Pause</button>
+          <button id="stop" disabled>Stop</button>
+        </div>
+        <p id="model" class="small"></p>
+      </section>
+      <section aria-labelledby="out">
+        <h2 id="out">AI output</h2>
+        <textarea id="text" lang="ne" aria-label="Transcription (editable)"
+          placeholder="Press Start and speak. Pause briefly between sentences."></textarea>
+        <p id="meta" class="small" aria-live="polite"></p>
+        <p id="pending" class="small"></p>
+        <div class="row">
+          <button id="copy">Copy text</button>
+          <button id="clear">Clear</button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
