@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { FilesetResolver, HandLandmarker } from "@mediapipe/tasks-vision";
 import { say } from "./settings";
 import {
@@ -12,6 +13,8 @@ import {
 } from "./signClassifier";
 
 export default function Sign() {
+  const [searchParams] = useSearchParams();
+  const practiceName = (searchParams.get("practice") ?? "").trim().slice(0, 40);
   const video = useRef<HTMLVideoElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   const stopRef = useRef(() => {}), run = useRef(0);
   const currentPose = useRef<number[] | null>(null);
@@ -28,7 +31,7 @@ export default function Sign() {
   const [signs, setSigns] = useState<SavedSign[]>([]);
   const [storageReady, setStorageReady] = useState(false);
   const [storageError, setStorageError] = useState("");
-  const [signName, setSignName] = useState("");
+  const [signName, setSignName] = useState(practiceName);
   const [examples, setExamples] = useState<number[][]>([]);
   const [enrollmentMessage, setEnrollmentMessage] = useState("");
   const [enrollmentError, setEnrollmentError] = useState("");
@@ -294,6 +297,8 @@ export default function Sign() {
       <h1>Recognize your own hand poses</h1>
       <p className="lead">Teach SANKET personal one- or two-hand poses, then hold each one still in front of the camera.</p>
       <p className="sign-disclaimer"><strong>Personal static-pose matching, not sign-language translation.</strong> Moving signs, facial expressions, and grammar are not supported. Matching runs in this browser; camera images are not saved.</p>
+      <p><Link to="/learn">Back to sign language lessons</Link></p>
+      {practiceName && <p className="learning-camera-note">Practice label “{practiceName}” was filled in from the lesson. It is your own label, not a verified sign translation.</p>}
 
       <div className="sign-workspace">
         <section className="camera-panel" aria-label="Camera and recognition">

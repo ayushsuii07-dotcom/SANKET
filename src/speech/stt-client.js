@@ -53,18 +53,35 @@ export class SttClient {
 
   connect() {
     return new Promise((resolve, reject) => {
+      let settled = false;
       const ws = new WebSocket(this.url);
       ws.binaryType = "arraybuffer";
       this.ws = ws;
+      const timeout = window.setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        reject(new Error("Timed out waiting for the speech service. It may be starting or unavailable."));
+        ws.close();
+      }, 30000);
       ws.onmessage = ({ data }) => {
         const msg = JSON.parse(data);
-        if (msg.type === "ready") resolve();
+        if (msg.type === "ready") {
+          window.clearTimeout(timeout);
+          if (!settled) {
+            settled = true;
+            resolve();
+          }
+        }
         if (msg.type === "flushed" && this.state === "stopping") return this.close();
         if (msg.type === "transcript" && msg.gen !== this.gen) return;
         this.onMessage(msg);
       };
       ws.onclose = () => {
-        reject(new Error("Cannot reach the speech server. Check that the captions service is running."));
+        window.clearTimeout(timeout);
+        if (!settled) {
+          settled = true;
+          reject(new Error("Cannot reach the speech server. Check that the captions service is running."));
+        }
         if (this.ws === ws && ["listening", "paused", "stopping"].includes(this.state)) {
           this.onError("Connection to the speech server was lost.");
           this.close();

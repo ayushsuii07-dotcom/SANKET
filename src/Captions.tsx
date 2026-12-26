@@ -16,6 +16,7 @@ export default function Captions({ onSend, embedded = false }: { onSend?: (t: st
   const [pending, setPending] = useState(0);
   const [error, setError] = useState("");
   const [serviceReady, setServiceReady] = useState<boolean | null>(null);
+  const [serviceDetail, setServiceDetail] = useState("");
   const [model, setModel] = useState("");
   const [activity, setActivity] = useState("");
   const client = useRef<SttClient | null>(null);
@@ -23,17 +24,30 @@ export default function Captions({ onSend, embedded = false }: { onSend?: (t: st
   const checkService = useCallback(async () => {
     if (!healthUrl) {
       setServiceReady(false);
+      setServiceDetail("No speech service URL is configured.");
       return;
     }
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 15000);
     try {
-      const response = await fetch(healthUrl);
-      const data: unknown = await response.json();
+      const response = await fetch(healthUrl, { signal: controller.signal });
+      const data: unknown = await response.json().catch(() => null);
       const ready = response.ok && typeof data === "object" && data !== null
         && "status" in data && data.status === "ok";
       if (ready && "model" in data && typeof data.model === "string") setModel(data.model);
       setServiceReady(ready);
-    } catch {
+      setServiceDetail(ready
+        ? ""
+        : response.status === 404
+          ? "The configured speech service URL is not available (404)."
+          : `The speech service returned HTTP ${response.status}.`);
+    } catch (error) {
       setServiceReady(false);
+      setServiceDetail(error instanceof DOMException && error.name === "AbortError"
+        ? "The speech service did not respond within 15 seconds."
+        : "The speech service is unreachable or blocked by its network/CORS settings.");
+    } finally {
+      window.clearTimeout(timeout);
     }
   }, []);
 
@@ -106,7 +120,7 @@ export default function Captions({ onSend, embedded = false }: { onSend?: (t: st
       {serviceReady === null ? "Checking…" : serviceReady ? `Ready${model ? ` (${model})` : ""}` : import.meta.env.DEV ? "Not running." : "Not configured."}
       {serviceReady === false && import.meta.env.DEV && <> Start the SANKET AI Lab speech service on port 8001, then{" "}
         <button className="btn" onClick={() => { void checkService(); }}>check again</button>.</>}
-      {serviceReady === false && !import.meta.env.DEV && <> Check that the Render speech service is running. If its URL differs from the default, set <code>VITE_STT_URL</code> in Vercel.</>}
+      {serviceReady === false && !import.meta.env.DEV && <> {serviceDetail} Check that the Render speech service is running. If its URL differs from the default, set <code>VITE_STT_URL</code> in Vercel.</>}
     </p>
     <label htmlFor="lang">Spoken language </label>
     <select id="lang" className="btn" value={language} disabled={status !== "off"} onChange={e => changeLanguage(e.target.value)}>

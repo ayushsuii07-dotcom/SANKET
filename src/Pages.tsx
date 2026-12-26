@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import Captions from "./Captions";
 import { applySettings, getSettings, say } from "./settings";
 
@@ -129,6 +130,14 @@ const lessons = [
     answer: "No",
     takeaway: "Sign languages belong to their communities and can differ from one another.",
   },
+  {
+    title: "Learn from signing communities",
+    body: "When learning vocabulary, identify the sign language and learn from fluent signers or trusted resources from that community.",
+    question: "Where should you verify a sign's meaning?",
+    options: ["A fluent signer or trusted community resource", "A pose-matching camera demo"],
+    answer: "A fluent signer or trusted community resource",
+    takeaway: "The camera activity is for practicing your own static poses; it does not verify a sign's meaning.",
+  },
 ];
 
 export function Learn() {
@@ -188,6 +197,16 @@ export function Learn() {
         </article>;
       })}
     </div>
+
+    <section className="learning-practice" aria-labelledby="learning-practice-title">
+      <div>
+        <p className="eyebrow">Put it into practice</p>
+        <h2 id="learning-practice-title">Try a pose with the live camera</h2>
+        <p>Start the camera, choose a name for one still hand pose, and capture it five times. Save it, then hold the pose in view to see whether SANKET matches it.</p>
+        <p className="learning-practice-limit"><strong>Practice aid only:</strong> it matches poses you enroll yourself. It does not recognize a vocabulary, translate signs, or assess whether a pose is correct.</p>
+      </div>
+      <Link className="btn primary" to="/sign?practice=Practice%20pose">Open live sign recognizer</Link>
+    </section>
   </>);
 }
 
